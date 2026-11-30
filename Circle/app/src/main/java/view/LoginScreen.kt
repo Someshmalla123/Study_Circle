@@ -1,4 +1,4 @@
-package ui.login
+package view
 
 import android.util.Patterns
 import androidx.compose.animation.AnimatedVisibility
