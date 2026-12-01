@@ -22,6 +22,8 @@ import view.LoginScreen
 import com.example.circle.ui.theme.CircleTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import view.ProfileScreen
+
 
 // Replace your whole MainActivity.kt with this (keep YOUR package line if it differs).
 // The sample Greeting / GreetingPreview functions are removed on purpose.
@@ -55,20 +57,13 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+            CircleTheme {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    ProfileScreen(Modifier.padding(innerPadding))
+                }
+            }
+        }
         }
     }
 }
 
-@Composable
-fun WelcomeMessage (name : String, group : String) {
-    Text(text = "Welcome to $group!, $name!")
-}
-
-@Preview(showBackground = true)
-@Composable
-fun WelcomePreview () {
-    CircleTheme {
-        WelcomeMessage("Somesh", "Study Circle")
-
-    }
-}

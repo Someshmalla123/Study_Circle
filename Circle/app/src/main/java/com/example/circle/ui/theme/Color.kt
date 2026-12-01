@@ -13,20 +13,20 @@ val Lavender50 = Color(0xFFF6F3FF)      // resting field background
 val SlateMuted = Color(0xFF5F5B8A)      // secondary text, placeholders
 val ErrorRed = Color(0xFFC8324B)
 
-// Brand (from the logo)
+
 val Navy900 = Color(0xFF2D1B69)
 val Indigo600 = Color(0xFF4F46E5)
 val Violet400 = Color(0xFFA78BFA)
 val Indigo100 = Color(0xFFE0E7FF)
 
-// Neutrals
+
 val Ink = Color(0xFF0F172A)
 val Slate700 = Color(0xFF334155)
 val Slate500 = Color(0xFF64748B)
 val Slate200 = Color(0xFFE2E8F0)
 val Slate50 = Color(0xFFF8FAFC)
 
-// Danger
+
 val Red600 = Color(0xFFDC2626)
 val Red200 = Color(0xFFFECACA)
 val Red50 = Color(0xFFFEF2F2)
