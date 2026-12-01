@@ -91,12 +91,7 @@ fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            modifier = Modifier.size(88.dp).clip(CircleShape).background(Indigo100),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(initials, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Indigo600)
-        }
+        AnimatedAvatar(initials = initials)
         Spacer(Modifier.height(12.dp))
         Text(name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(role, fontSize = 14.sp, color = Slate500)
@@ -121,6 +116,76 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         )
     }
 }
+
+fun Modifier.bouncyClick(
+    pressedScale: Float = 0.96f,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) pressedScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "bouncyClickScale"
+    )
+    this
+        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+}
+
+@Composable
+fun AnimatedAvatar(
+    initials: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    // 1) Pop-in when the screen opens
+    val popIn = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        popIn.animateTo(
+            1f,
+            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+        )
+    }
+
+    // 2) Slowly rotating gradient ring
+    val infinite = rememberInfiniteTransition(label = "avatarRing")
+    val ringAngle by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(5000, easing = LinearEasing)),
+        label = "ringAngle"
+    )
+
+    Box(
+        modifier = modifier
+            .size(104.dp)
+            .graphicsLayer { scaleX = popIn.value; scaleY = popIn.value }
+            .bouncyClick(pressedScale = 0.92f, onClick = onClick), // 3) squish on tap
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(
+            modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = ringAngle }
+        ) {
+            val stroke = 3.dp.toPx()
+            drawCircle(
+                brush = Brush.sweepGradient(listOf(Violet400, Indigo600, Navy900, Violet400)),
+                radius = size.minDimension / 2 - stroke / 2,
+                style = Stroke(width = stroke)
+            )
+        }
+        Box(
+            modifier = Modifier.size(90.dp).clip(CircleShape).background(Indigo100),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(initials, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Indigo600)
+        }
+    }
+}
+
 
 
 
