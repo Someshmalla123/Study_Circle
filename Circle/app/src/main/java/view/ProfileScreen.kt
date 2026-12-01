@@ -78,6 +78,8 @@ import androidx.compose.ui.unit.sp
 import com.example.circle.R
 import kotlinx.coroutines.delay
 import com.example.circle.ui.theme.*
+import androidx.compose.animation.core.animateFloat
+import kotlin.time.Duration.Companion.milliseconds
 
 //Static header and scaffold
 @Composable
@@ -90,13 +92,9 @@ fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
+
     ) {
-        Box(
-            modifier = Modifier.size(88.dp).clip(CircleShape).background(Indigo100),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(initials, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Indigo600)
-        }
+        AnimatedAvatar(initials = initials)
         Spacer(Modifier.height(12.dp))
         Text(name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(role, fontSize = 14.sp, color = Slate500)
@@ -105,6 +103,8 @@ fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun ProfileScreen(modifier: Modifier = Modifier) {
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -113,17 +113,344 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Profile & Settings", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
-        ProfileHeader(
-            name = "Aayush Malla",
-            role = "Computer Science Student",
-            modifier = Modifier.padding(vertical = 12.dp)
+        StaggeredItem(0) {
+            Text("Profile & Settings", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
+        }
+        StaggeredItem(1) {
+            ProfileHeader(
+                name = "Aayush Malla",
+                role = "Computer Science Student",
+                modifier = Modifier.padding(vertical = 12.dp)
+            )
+        }
+        StaggeredItem(2) { StatsCard(groupCount = 3) }
+        StaggeredItem(3) {
+            Text(
+                "Account settings",
+                modifier = Modifier.padding(top = 8.dp),
+                fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Slate700
+            )
+        }
+        StaggeredItem(4) { SettingsRow("Edit profile", Icons.Default.Edit) { /* TODO */ } }
+        StaggeredItem(5) { NotificationPreferencesRow() }
+        StaggeredItem(6) { SettingsRow("Privacy and security", Icons.Default.Lock) { } }
+        StaggeredItem(7) { SettingsRow("Help and support", Icons.Default.Email) { } }
+        StaggeredItem(8) { SettingsRow("About Study Circle", Icons.Default.Info) { } }
+        StaggeredItem(9) { LogoutButton { showLogoutDialog = true } }
+        StaggeredItem(10) { LogoFooter() }
+    }
+
+    if (showLogoutDialog) {
+        LogoutDialog(
+            onConfirm = {
+                showLogoutDialog = false
+                // TODO: clear session and navigate to the login screen
+            },
+            onDismiss = { showLogoutDialog = false }
         )
     }
+}
+
+fun Modifier.bouncyClick(
+    pressedScale: Float = 0.96f,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) pressedScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "bouncyClickScale"
+    )
+    this
+        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+}
+
+@Composable
+fun AnimatedAvatar(
+    initials: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    // 1) Pop-in when the screen opens
+    val popIn = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        popIn.animateTo(
+            1f,
+            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+        )
+    }
+
+    // 2) Slowly rotating gradient ring
+    val infinite = rememberInfiniteTransition(label = "avatarRing")
+    val ringAngle by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(5000, easing = LinearEasing)),
+        label = "ringAngle"
+    )
+
+    Box(
+        modifier = modifier
+            .size(104.dp)
+            .graphicsLayer { scaleX = popIn.value; scaleY = popIn.value }
+            .bouncyClick(pressedScale = 0.92f, onClick = onClick), // 3) squish on tap
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(
+            modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = ringAngle }
+        ) {
+            val stroke = 3.dp.toPx()
+            drawCircle(
+                brush = Brush.sweepGradient(listOf(Violet400, Indigo600, Navy900, Violet400)),
+                radius = size.minDimension / 2 - stroke / 2,
+                style = Stroke(width = stroke)
+            )
+        }
+        Box(
+            modifier = Modifier.size(90.dp).clip(CircleShape).background(Indigo100),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(initials, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Indigo600)
+        }
+    }
+}
+
+@Composable
+fun StatsCard(
+    groupCount: Int,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    // Start at 0, then animate up to the real value
+    var target by remember { mutableIntStateOf(0) }
+    LaunchedEffect(groupCount) { target = groupCount }
+    val shown by animateIntAsState(
+        targetValue = target,
+        animationSpec = tween(1000, easing = FastOutSlowInEasing),
+        label = "groupCount"
+    )
+
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .bouncyClick(onClick = onClick)
+            .clip(shape)
+            .background(Slate50)
+            .border(1.dp, Slate200, shape)
+            .padding(16.dp)
+    ) {
+        Text("Study groups", fontSize = 13.sp, color = Slate500)
+        Text(
+            text = "$shown ${if (shown == 1) "group" else "groups"}",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Ink
+        )
+    }
+}
+@Composable
+fun SettingsRow(
+    title: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .bouncyClick(onClick = onClick)
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, Slate200, shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconBadge(icon)
+        Spacer(Modifier.width(14.dp))
+        Text(text = title, modifier = Modifier.weight(1f), fontSize = 16.sp, color = Ink)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Slate500)
+    }
+}
+
+@Composable
+fun IconBadge(icon: ImageVector) {
+    Box(
+        modifier = Modifier.size(36.dp).clip(CircleShape).background(Indigo100),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = Indigo600, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+fun NotificationPreferencesRow(modifier: Modifier = Modifier) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var sessionReminders by rememberSaveable { mutableStateOf(true) }
+    var groupMessages by rememberSaveable { mutableStateOf(true) }
+    var deadlines by rememberSaveable { mutableStateOf(false) }
+
+    val chevronRotation by animateFloatAsState(if (expanded) 90f else 0f, label = "chevron")
+    val borderColor by animateColorAsState(if (expanded) Indigo600 else Slate200, label = "border")
+    val shape = RoundedCornerShape(14.dp)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, borderColor, shape)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconBadge(Icons.Default.Notifications)
+            Spacer(Modifier.width(14.dp))
+            Text(
+                text = "Notification preferences",
+                modifier = Modifier.weight(1f),
+                fontSize = 16.sp, color = Ink
+            )
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = Slate500,
+                modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(tween(250)) + expandVertically(tween(300)),
+            exit = fadeOut(tween(150)) + shrinkVertically(tween(250))
+        ) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                PreferenceSwitch("Session reminders", "30 minutes before a session", sessionReminders) { sessionReminders = it }
+                PreferenceSwitch("Group messages", "New chats in your groups", groupMessages) { groupMessages = it }
+                PreferenceSwitch("Deadline alerts", "Assignments and exam dates", deadlines) { deadlines = it }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreferenceSwitch(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 15.sp, color = Ink)
+            Text(subtitle, fontSize = 12.sp, color = Slate500)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = Indigo600,
+                uncheckedThumbColor = Color.White,
+                uncheckedTrackColor = Slate200,
+                uncheckedBorderColor = Slate200
+            )
+        )
+    }
+}
+@Composable
+fun StaggeredItem(
+    index: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay((index * 70L).milliseconds)
+        progress.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
+    }
+    Box(
+        modifier = modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = (1f - progress.value) * 40.dp.toPx()
+        }
+    ) { content() }
 }
 
 
 
 
 
+@Composable
+private fun LogoutButton(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .bouncyClick(pressedScale = 0.97f, onClick = onClick)
+            .clip(shape)
+            .background(Red50)
+            .border(1.dp, Red200, shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ExitToApp, null, tint = Red600, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text("Log out", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Red600)
+    }
+}
 
+@Composable
+private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color.White,
+        shape = RoundedCornerShape(20.dp),
+        title = { Text("Log out?", fontWeight = FontWeight.Bold, color = Ink) },
+        text = { Text("You'll need to sign in again to see your study groups.", color = Slate500) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Log out", color = Red600, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel", color = Slate500) }
+        }
+    )
+}
+
+@Composable
+ fun LogoFooter() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(R.drawable.study_circle_logo),
+            contentDescription = "Study Circle logo",
+            modifier = Modifier.height(64.dp),
+            contentScale = ContentScale.Fit
+        )
+        Text("Version 1.0.0", fontSize = 12.sp, color = Slate500)
+    }
+}
+
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun ProfileScreenPreview() {
+    ProfileScreen()
+}
