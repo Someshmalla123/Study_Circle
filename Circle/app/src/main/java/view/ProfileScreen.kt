@@ -112,6 +112,8 @@ fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun ProfileScreen(modifier: Modifier = Modifier) {
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -120,12 +122,95 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Profile & Settings", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
-        ProfileHeader(
-            name = "Aayush Malla",
-            role = "Computer Science Student",
-            modifier = Modifier.padding(vertical = 12.dp)
+        StaggeredItem(0) {
+            Text("Profile & Settings", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
+        }
+        StaggeredItem(1) {
+            ProfileHeader(
+                name = "Aayush Malla",
+                role = "Computer Science Student",
+                modifier = Modifier.padding(vertical = 12.dp)
+            )
+        }
+        StaggeredItem(2) { StatsCard(groupCount = 3) }
+        StaggeredItem(3) {
+            Text(
+                "Account settings",
+                modifier = Modifier.padding(top = 8.dp),
+                fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Slate700
+            )
+        }
+        StaggeredItem(4) { SettingsRow("Edit profile", Icons.Default.Edit) { /* TODO */ } }
+        StaggeredItem(5) { NotificationPreferencesRow() }
+        StaggeredItem(6) { SettingsRow("Privacy and security", Icons.Default.Lock) { } }
+        StaggeredItem(7) { SettingsRow("Help and support", Icons.Default.Email) { } }
+        StaggeredItem(8) { SettingsRow("About Study Circle", Icons.Default.Info) { } }
+        StaggeredItem(9) { LogoutButton { showLogoutDialog = true } }
+        StaggeredItem(10) { LogoFooter() }
+    }
+
+    if (showLogoutDialog) {
+        LogoutDialog(
+            onConfirm = {
+                showLogoutDialog = false
+                // TODO: clear session and navigate to the login screen
+            },
+            onDismiss = { showLogoutDialog = false }
         )
+    }
+}
+
+@Composable
+private fun LogoutButton(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .bouncyClick(pressedScale = 0.97f, onClick = onClick)
+            .clip(shape)
+            .background(Red50)
+            .border(1.dp, Red200, shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ExitToApp, null, tint = Red600, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text("Log out", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Red600)
+    }
+}
+
+@Composable
+private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color.White,
+        shape = RoundedCornerShape(20.dp),
+        title = { Text("Log out?", fontWeight = FontWeight.Bold, color = Ink) },
+        text = { Text("You'll need to sign in again to see your study groups.", color = Slate500) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Log out", color = Red600, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel", color = Slate500) }
+        }
+    )
+}
+
+@Composable
+private fun LogoFooter() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(R.drawable.study_circle_logo),
+            contentDescription = "Study Circle logo",
+            modifier = Modifier.height(64.dp),
+            contentScale = ContentScale.Fit
+        )
+        Text("Version 1.0.0", fontSize = 12.sp, color = Slate500)
     }
 }
 
@@ -349,10 +434,81 @@ private fun PreferenceSwitch(
         )
     }
 }
+@Composable
+fun StaggeredItem(
+    index: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(index * 70L)
+        progress.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
+    }
+    Box(
+        modifier = modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = (1f - progress.value) * 40.dp.toPx()
+        }
+    ) { content() }
+}
 
 
 
 
 
+@Composable
+private fun LogoutButton(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .bouncyClick(pressedScale = 0.97f, onClick = onClick)
+            .clip(shape)
+            .background(Red50)
+            .border(1.dp, Red200, shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ExitToApp, null, tint = Red600, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text("Log out", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Red600)
+    }
+}
+
+@Composable
+private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color.White,
+        shape = RoundedCornerShape(20.dp),
+        title = { Text("Log out?", fontWeight = FontWeight.Bold, color = Ink) },
+        text = { Text("You'll need to sign in again to see your study groups.", color = Slate500) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Log out", color = Red600, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel", color = Slate500) }
+        }
+    )
+}
+
+@Composable
+private fun LogoFooter() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(R.drawable.study_circle_logo),
+            contentDescription = "Study Circle logo",
+            modifier = Modifier.height(64.dp),
+            contentScale = ContentScale.Fit
+        )
+        Text("Version 1.0.0", fontSize = 12.sp, color = Slate500)
+    }
+}
 
 
