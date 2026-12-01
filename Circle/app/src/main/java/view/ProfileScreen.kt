@@ -78,6 +78,8 @@ import androidx.compose.ui.unit.sp
 import com.example.circle.R
 import kotlinx.coroutines.delay
 import com.example.circle.ui.theme.*
+import androidx.compose.animation.core.animateFloat
+import kotlin.time.Duration.Companion.milliseconds
 
 //Static header and scaffold
 @Composable
@@ -93,17 +95,6 @@ fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
 
     ) {
         AnimatedAvatar(initials = initials)
-        StatsCard(groupCount = 3)
-        Text(
-            "Account settings",
-            modifier = Modifier.padding(top = 8.dp),
-            fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Slate700
-        )
-        SettingsRow("Edit profile", Icons.Default.Edit) { /* TODO: navigate */ }
-        SettingsRow("Notification preferences", Icons.Default.Notifications) { }
-        SettingsRow("Privacy and security", Icons.Default.Lock) { }
-        SettingsRow("Help and support", Icons.Default.Email) { }
-        SettingsRow("About Study Circle", Icons.Default.Info) { }
         Spacer(Modifier.height(12.dp))
         Text(name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(role, fontSize = 14.sp, color = Slate500)
@@ -157,60 +148,6 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
             },
             onDismiss = { showLogoutDialog = false }
         )
-    }
-}
-
-@Composable
-private fun LogoutButton(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .bouncyClick(pressedScale = 0.97f, onClick = onClick)
-            .clip(shape)
-            .background(Red50)
-            .border(1.dp, Red200, shape)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(Icons.AutoMirrored.Filled.ExitToApp, null, tint = Red600, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(12.dp))
-        Text("Log out", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Red600)
-    }
-}
-
-@Composable
-private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Color.White,
-        shape = RoundedCornerShape(20.dp),
-        title = { Text("Log out?", fontWeight = FontWeight.Bold, color = Ink) },
-        text = { Text("You'll need to sign in again to see your study groups.", color = Slate500) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text("Log out", color = Red600, fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = Slate500) }
-        }
-    )
-}
-
-@Composable
-private fun LogoFooter() {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Image(
-            painter = painterResource(R.drawable.study_circle_logo),
-            contentDescription = "Study Circle logo",
-            modifier = Modifier.height(64.dp),
-            contentScale = ContentScale.Fit
-        )
-        Text("Version 1.0.0", fontSize = 12.sp, color = Slate500)
     }
 }
 
@@ -442,7 +379,7 @@ fun StaggeredItem(
 ) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        delay(index * 70L)
+        delay((index * 70L).milliseconds)
         progress.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
     }
     Box(
@@ -496,7 +433,7 @@ private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun LogoFooter() {
+ fun LogoFooter() {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -512,3 +449,8 @@ private fun LogoFooter() {
 }
 
 
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun ProfileScreenPreview() {
+    ProfileScreen()
+}
