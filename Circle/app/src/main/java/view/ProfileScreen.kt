@@ -94,6 +94,16 @@ fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
     ) {
         AnimatedAvatar(initials = initials)
         StatsCard(groupCount = 3)
+        Text(
+            "Account settings",
+            modifier = Modifier.padding(top = 8.dp),
+            fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Slate700
+        )
+        SettingsRow("Edit profile", Icons.Default.Edit) { /* TODO: navigate */ }
+        SettingsRow("Notification preferences", Icons.Default.Notifications) { }
+        SettingsRow("Privacy and security", Icons.Default.Lock) { }
+        SettingsRow("Help and support", Icons.Default.Email) { }
+        SettingsRow("About Study Circle", Icons.Default.Info) { }
         Spacer(Modifier.height(12.dp))
         Text(name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(role, fontSize = 14.sp, color = Slate500)
@@ -222,7 +232,40 @@ fun StatsCard(
         )
     }
 }
+@Composable
+fun SettingsRow(
+    title: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .bouncyClick(onClick = onClick)
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, Slate200, shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconBadge(icon)
+        Spacer(Modifier.width(14.dp))
+        Text(text = title, modifier = Modifier.weight(1f), fontSize = 16.sp, color = Ink)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Slate500)
+    }
+}
 
+@Composable
+fun IconBadge(icon: ImageVector) {
+    Box(
+        modifier = Modifier.size(36.dp).clip(CircleShape).background(Indigo100),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = Indigo600, modifier = Modifier.size(18.dp))
+    }
+}
 
 
 
