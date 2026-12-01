@@ -267,6 +267,88 @@ fun IconBadge(icon: ImageVector) {
     }
 }
 
+@Composable
+fun NotificationPreferencesRow(modifier: Modifier = Modifier) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var sessionReminders by rememberSaveable { mutableStateOf(true) }
+    var groupMessages by rememberSaveable { mutableStateOf(true) }
+    var deadlines by rememberSaveable { mutableStateOf(false) }
+
+    val chevronRotation by animateFloatAsState(if (expanded) 90f else 0f, label = "chevron")
+    val borderColor by animateColorAsState(if (expanded) Indigo600 else Slate200, label = "border")
+    val shape = RoundedCornerShape(14.dp)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, borderColor, shape)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconBadge(Icons.Default.Notifications)
+            Spacer(Modifier.width(14.dp))
+            Text(
+                text = "Notification preferences",
+                modifier = Modifier.weight(1f),
+                fontSize = 16.sp, color = Ink
+            )
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = Slate500,
+                modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(tween(250)) + expandVertically(tween(300)),
+            exit = fadeOut(tween(150)) + shrinkVertically(tween(250))
+        ) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                PreferenceSwitch("Session reminders", "30 minutes before a session", sessionReminders) { sessionReminders = it }
+                PreferenceSwitch("Group messages", "New chats in your groups", groupMessages) { groupMessages = it }
+                PreferenceSwitch("Deadline alerts", "Assignments and exam dates", deadlines) { deadlines = it }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreferenceSwitch(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 15.sp, color = Ink)
+            Text(subtitle, fontSize = 12.sp, color = Slate500)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = Indigo600,
+                uncheckedThumbColor = Color.White,
+                uncheckedTrackColor = Slate200,
+                uncheckedBorderColor = Slate200
+            )
+        )
+    }
+}
 
 
 
