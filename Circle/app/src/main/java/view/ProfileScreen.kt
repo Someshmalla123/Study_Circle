@@ -90,8 +90,10 @@ fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
+
     ) {
         AnimatedAvatar(initials = initials)
+        StatsCard(groupCount = 3)
         Spacer(Modifier.height(12.dp))
         Text(name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(role, fontSize = 14.sp, color = Slate500)
@@ -185,6 +187,43 @@ fun AnimatedAvatar(
         }
     }
 }
+
+@Composable
+fun StatsCard(
+    groupCount: Int,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    // Start at 0, then animate up to the real value
+    var target by remember { mutableIntStateOf(0) }
+    LaunchedEffect(groupCount) { target = groupCount }
+    val shown by animateIntAsState(
+        targetValue = target,
+        animationSpec = tween(1000, easing = FastOutSlowInEasing),
+        label = "groupCount"
+    )
+
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .bouncyClick(onClick = onClick)
+            .clip(shape)
+            .background(Slate50)
+            .border(1.dp, Slate200, shape)
+            .padding(16.dp)
+    ) {
+        Text("Study groups", fontSize = 13.sp, color = Slate500)
+        Text(
+            text = "$shown ${if (shown == 1) "group" else "groups"}",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Ink
+        )
+    }
+}
+
+
 
 
 
