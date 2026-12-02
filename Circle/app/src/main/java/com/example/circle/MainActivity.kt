@@ -23,6 +23,7 @@ import com.example.circle.ui.theme.CircleTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import view.ProfileScreen
+import view.ProgressScreen
 
 
 // Replace your whole MainActivity.kt with this (keep YOUR package line if it differs).
@@ -44,24 +45,22 @@ class MainActivity : ComponentActivity() {
                 val scope = rememberCoroutineScope()
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    LoginScreen(
-                        modifier = Modifier.padding(innerPadding),
-                        isLoading = isLoading,
-                        onLoginClick = { _, _ ->
-                            scope.launch {
-                                isLoading = true
-                                delay(1500)
-                                isLoading = false
-                            }
-                        }
-                    )
+//                    LoginScreen(
+//                        modifier = Modifier.padding(innerPadding),
+//                        isLoading = isLoading,
+//                        onLoginClick = { _, _ ->
+//                            scope.launch {
+//                                isLoading = true
+//                                delay(1500)
+//                                isLoading = false
+//                            }
+//                        }
+//                    )
+//                    ProfileScreen(Modifier.padding(innerPadding))
+                    ProgressScreen(Modifier.padding(innerPadding))
                 }
             }
-            CircleTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProfileScreen(Modifier.padding(innerPadding))
-                }
-            }
+
         }
         }
     }
