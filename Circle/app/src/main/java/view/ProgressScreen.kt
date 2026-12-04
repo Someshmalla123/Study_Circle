@@ -111,6 +111,88 @@ private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun AnimatedProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    barHeight: Dp = 8.dp,
+    trackColor: Color = Slate200,
+    fillColor: Color = Cyan500,
+    delayMillis: Int = 0
+) {
+    // Start at 0, then animate to the real value so the bar "fills" when it appears
+    var target by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(progress) { target = progress.coerceIn(0f, 1f) }
+    val animated by animateFloatAsState(
+        targetValue = target,
+        animationSpec = tween(
+            durationMillis = 900,
+            delayMillis = delayMillis,
+            easing = FastOutSlowInEasing
+        ),
+        label = "progressFill"
+    )
+
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(barHeight)
+            .clip(shape)
+            .background(trackColor)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(animated)
+                .clip(shape)
+                .background(fillColor)
+        )
+    }
+}
+
+@Composable
+private fun GroupProgressCard(
+    title: String,
+    progress: Float,
+    modifier: Modifier = Modifier
+) {
+    // Count-up number: 0% → real value
+    val percent = (progress * 100).roundToInt()
+    var target by remember { mutableIntStateOf(0) }
+    LaunchedEffect(percent) { target = percent }
+    val shownPercent by animateIntAsState(
+        targetValue = target,
+        animationSpec = tween(1000, easing = FastOutSlowInEasing),
+        label = "percentCount"
+    )
+
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Cyan50)
+            .border(1.dp, Cyan200, shape)
+            .padding(20.dp)
+    ) {
+        Text(title, fontSize = 15.sp, color = Cyan700)
+        Spacer(Modifier.height(8.dp))
+        Text("$shownPercent%", fontSize = 36.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(12.dp))
+        AnimatedProgressBar(
+            progress = progress,
+            barHeight = 10.dp,
+            trackColor = Cyan100,
+            fillColor = Cyan500
+        )
+    }
+}
+
+
+
+
+
+@Composable
 fun ProgressScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
@@ -122,5 +204,12 @@ fun ProgressScreen(modifier: Modifier = Modifier) {
     ) {
         ScreenHeader(title = "Progress Dashboard", subtitle = "Database Study Team")
         SectionLabel("Group progress")
+        GroupProgressCard(title = "Weekly task completion", progress = 0.68f)
     }
+}
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun ProgressScreenPreview() {
+    ProgressScreen()
 }
