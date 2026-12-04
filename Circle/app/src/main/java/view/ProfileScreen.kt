@@ -151,7 +151,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     }
 }
 
-fun Modifier.bouncyClick(
+private fun Modifier.bouncyClick(
     pressedScale: Float = 0.96f,
     onClick: () -> Unit
 ): Modifier = composed {

@@ -188,6 +188,91 @@ private fun GroupProgressCard(
     }
 }
 
+private fun Modifier.bouncyClick(
+    pressedScale: Float = 0.97f,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) pressedScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "bouncyClickScale"
+    )
+    this
+        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            onClick = onClick
+        )
+}
+
+@Composable
+private fun MemberCard(
+    member: MemberProgress,
+    index: Int,
+    modifier: Modifier = Modifier
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val borderColor by animateColorAsState(
+        targetValue = if (expanded) Cyan500 else Slate200,
+        label = "memberBorder"
+    )
+    val shape = RoundedCornerShape(14.dp)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .bouncyClick { expanded = !expanded }
+            .clip(shape)
+            .background(Slate50)
+            .border(1.dp, borderColor, shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = member.name,
+                modifier = Modifier.weight(1f),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Ink
+            )
+            Text("${member.done}/${member.total} tasks", fontSize = 14.sp, color = Slate500)
+        }
+        Spacer(Modifier.height(10.dp))
+        // Each bar starts a little later than the one before it
+        AnimatedProgressBar(
+            progress = member.fraction,
+            delayMillis = 200 + index * 120
+        )
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(tween(200)) + expandVertically(tween(300)),
+            exit = fadeOut(tween(150)) + shrinkVertically(tween(250))
+        ) {
+            val left = member.remaining
+            Text(
+                text = when (left) {
+                    0 -> "All tasks completed"
+                    1 -> "1 task left this week"
+                    else -> "$left tasks left this week"
+                },
+                modifier = Modifier.padding(top = 12.dp),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = Cyan700
+            )
+        }
+    }
+}
 
 
 
@@ -205,6 +290,10 @@ fun ProgressScreen(modifier: Modifier = Modifier) {
         ScreenHeader(title = "Progress Dashboard", subtitle = "Database Study Team")
         SectionLabel("Group progress")
         GroupProgressCard(title = "Weekly task completion", progress = 0.68f)
+        SectionLabel("Member activity", Modifier.padding(top = 8.dp))
+        sampleMembers.forEachIndexed { index, member ->
+            MemberCard(member = member, index = index)
+        }
     }
 }
 
