@@ -83,7 +83,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 //Static header and scaffold
 @Composable
-fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
+private fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
     val initials = remember(name) {
         name.split(" ").filter { it.isNotBlank() }.take(2)
             .joinToString("") { it.first().uppercase() }
@@ -171,7 +171,7 @@ private fun Modifier.bouncyClick(
 }
 
 @Composable
-fun AnimatedAvatar(
+private fun AnimatedAvatar(
     initials: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
@@ -221,7 +221,7 @@ fun AnimatedAvatar(
 }
 
 @Composable
-fun StatsCard(
+private fun StatsCard(
     groupCount: Int,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
@@ -255,7 +255,7 @@ fun StatsCard(
     }
 }
 @Composable
-fun SettingsRow(
+private fun SettingsRow(
     title: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
@@ -280,7 +280,7 @@ fun SettingsRow(
 }
 
 @Composable
-fun IconBadge(icon: ImageVector) {
+private fun IconBadge(icon: ImageVector) {
     Box(
         modifier = Modifier.size(36.dp).clip(CircleShape).background(Indigo100),
         contentAlignment = Alignment.Center
@@ -290,7 +290,7 @@ fun IconBadge(icon: ImageVector) {
 }
 
 @Composable
-fun NotificationPreferencesRow(modifier: Modifier = Modifier) {
+private fun NotificationPreferencesRow(modifier: Modifier = Modifier) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var sessionReminders by rememberSaveable { mutableStateOf(true) }
     var groupMessages by rememberSaveable { mutableStateOf(true) }
@@ -372,7 +372,7 @@ private fun PreferenceSwitch(
     }
 }
 @Composable
-fun StaggeredItem(
+private fun StaggeredItem(
     index: Int,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
@@ -433,7 +433,7 @@ private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
- fun LogoFooter() {
+ private fun LogoFooter() {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally

@@ -316,9 +316,32 @@ private fun EncouragementBanner(message: String, modifier: Modifier = Modifier) 
 }
 
 
+@Composable
+private fun StaggeredItem(
+    index: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay((index * 10).milliseconds) // change 70 to make the entrance faster or slower
+        progress.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
+    }
+    Box(
+        modifier = modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = (1f - progress.value) * 40.dp.toPx()
+        }
+    ) { content() }
+}
+
+
+
 
 @Composable
 fun ProgressScreen(modifier: Modifier = Modifier) {
+    val weeklyCompletion = 0.68f // matches the Figma prototype
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -327,19 +350,28 @@ fun ProgressScreen(modifier: Modifier = Modifier) {
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        ScreenHeader(title = "Progress Dashboard", subtitle = "Database Study Team")
-        SectionLabel("Group progress")
-        GroupProgressCard(title = "Weekly task completion", progress = 0.68f)
-        SectionLabel("Member activity", Modifier.padding(top = 8.dp))
-        sampleMembers.forEachIndexed { index, member ->
-            MemberCard(member = member, index = index)
+        StaggeredItem(0) {
+            ScreenHeader(title = "Progress Dashboard", subtitle = "Database Study Team")
         }
-        EncouragementBanner(
-            message = encouragement(0.68f),
-            modifier = Modifier.padding(top = 12.dp)
-        )
+        StaggeredItem(1) { SectionLabel("Group progress") }
+        StaggeredItem(2) {
+            GroupProgressCard(title = "Weekly task completion", progress = weeklyCompletion)
+        }
+        StaggeredItem(3) {
+            SectionLabel("Member activity", Modifier.padding(top = 8.dp))
+        }
+        sampleMembers.forEachIndexed { index, member ->
+            StaggeredItem(4 + index) { MemberCard(member = member, index = index) }
+        }
+        StaggeredItem(4 + sampleMembers.size) {
+            EncouragementBanner(
+                message = encouragement(weeklyCompletion),
+                modifier = Modifier.padding(top = 12.dp)
+            )
+        }
     }
 }
+
 
 @Preview(showBackground = true, heightDp = 900)
 @Composable
