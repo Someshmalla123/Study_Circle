@@ -82,8 +82,8 @@ private data class MemberProgress(
 // Hardcoded for now. Later this should come from a ViewModel.
 private val sampleMembers = listOf(
     MemberProgress("Aayush", done = 4, total = 5),
-    MemberProgress("Pratiksha", done = 3, total = 4),
-    MemberProgress("Rohan", done = 2, total = 4),
+    MemberProgress("Somesh", done = 3, total = 4),
+    MemberProgress("Srija", done = 2, total = 4),
     MemberProgress("Srijana", done = 3, total = 3)
 )
 
@@ -275,6 +275,46 @@ private fun MemberCard(
 }
 
 
+private fun encouragement(progress: Float): String = when {
+    progress >= 1f -> "All done — amazing teamwork!"
+    progress >= 0.5f -> "Great work — keep it going!"
+    else -> "Good start — let's pick up the pace!"
+}
+
+@Composable
+private fun EncouragementBanner(message: String, modifier: Modifier = Modifier) {
+    // Waits for the bars to fill, then pops in with a little bounce
+    val pop = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(1000.milliseconds)
+        pop.animateTo(
+            1f,
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+    }
+
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                val s = 0.85f + 0.15f * pop.value
+                scaleX = s
+                scaleY = s
+                alpha = pop.value.coerceIn(0f, 1f)
+            }
+            .clip(shape)
+            .background(Cyan50)
+            .padding(vertical = 18.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(message, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Cyan700)
+    }
+}
+
 
 
 @Composable
@@ -294,6 +334,10 @@ fun ProgressScreen(modifier: Modifier = Modifier) {
         sampleMembers.forEachIndexed { index, member ->
             MemberCard(member = member, index = index)
         }
+        EncouragementBanner(
+            message = encouragement(0.68f),
+            modifier = Modifier.padding(top = 12.dp)
+        )
     }
 }
 
