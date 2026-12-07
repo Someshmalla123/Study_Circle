@@ -35,7 +35,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             StaggeredItem(0) {
                 Text("Home Dashboard", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
             }
-            StaggeredItem(1) { GreetingHeader(name = "Aayush") }
+            StaggeredItem(1) { GreetingHeader(name = "Nirjala") }
         }
 
     }
