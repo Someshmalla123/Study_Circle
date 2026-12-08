@@ -15,12 +15,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,17 +45,29 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.circle.R
 import com.example.circle.ui.theme.CircleTheme
+import com.example.circle.ui.theme.Violet600
 
 @Composable
 fun ForgotPasswordScreen(
     modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
+    isEmailSent: Boolean = false,
+    errorMessage: String? = null,
+    onSendClick: (email: String) -> Unit = {},
     onBackToLoginClick: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
-    var emailTouched by remember { mutableStateOf(false) }   // show errors only after leaving the field
+    var emailTouched by remember { mutableStateOf(false) }
+    var submitted by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
     val emailIssue = validateResetEmail(email)
+
+    fun submit() {
+        submitted = true
+        focusManager.clearFocus()
+        if (emailIssue == null) onSendClick(email.trim())
+    }
 
     Column(
         modifier = modifier
@@ -70,26 +85,58 @@ fun ForgotPasswordScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ForgotPasswordHeader(
-                title = "Forgot your password?",
-                subtitle = "No worries. Enter your email and we'll send you a link to reset it."
+                title = if (isEmailSent) "Check your email" else "Forgot your password?",
+                subtitle = if (isEmailSent)
+                    "We sent a password reset link to\n${email.trim()}"
+                else
+                    "No worries. Enter your email and we'll send you a link to reset it."
             )
 
             Spacer(Modifier.height(28.dp))
 
-            FormField(
-                label = "Email address",
-                placeholder = "name@school.edu",
-                value = email,
-                onValueChange = { email = it },
-                leadingIcon = Icons.Default.Email,
-                error = emailIssue.takeIf { emailTouched },
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Done,
-                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                onFocusLost = { emailTouched = true }
-            )
+            if (isEmailSent) {
+                // Success state
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = Violet600,
+                    modifier = Modifier.size(64.dp)
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "Didn't get it? Check your spam folder or resend the link.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                TextButton(onClick = { onSendClick(email.trim()) }, enabled = !isLoading) {
+                    Text("Resend link", fontWeight = FontWeight.Medium)
+                }
+            } else {
+                // Email form
+                FormField(
+                    label = "Email address",
+                    placeholder = "name@school.edu",
+                    value = email,
+                    onValueChange = { email = it },
+                    leadingIcon = Icons.Default.Email,
+                    error = emailIssue.takeIf { emailTouched || submitted } ?: errorMessage,
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Done,
+                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    onFocusLost = { emailTouched = true }
+                )
 
-            Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(24.dp))
+
+                GradientButton(
+                    text = "Send reset link",
+                    isLoading = isLoading,
+                    onClick = { submit() }
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
 
             TextButton(onClick = onBackToLoginClick) {
                 Text("Back to login", fontWeight = FontWeight.Medium)
@@ -98,6 +145,7 @@ fun ForgotPasswordScreen(
     }
 }
 
+/** Logo + title + subtitle, animated in once (same style as the login header). */
 @Composable
 private fun ForgotPasswordHeader(title: String, subtitle: String) {
     val headerState = remember { MutableTransitionState(false).apply { targetState = true } }
@@ -129,7 +177,6 @@ private fun ForgotPasswordHeader(title: String, subtitle: String) {
             )
         }
     }
-
 }
 
 private fun validateResetEmail(email: String): String? = when {
@@ -143,4 +190,10 @@ private fun validateResetEmail(email: String): String? = when {
 @Composable
 private fun ForgotPasswordPreview() {
     CircleTheme { ForgotPasswordScreen() }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ForgotPasswordSentPreview() {
+    CircleTheme { ForgotPasswordScreen(isEmailSent = true) }
 }
