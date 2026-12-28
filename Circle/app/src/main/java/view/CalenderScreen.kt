@@ -544,3 +544,31 @@ private fun CalendarSessionCard(
                 )
             }
         }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+
+            Text(
+                text = session.time,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = CalendarBlue
+            )
+
+            Text(
+                text = session.location,
+                fontSize = 12.sp,
+                color = Slate700
+            )
+        }
+    }
+}
+
+@Preview(name = "Calendar Screen", showSystemUi = true)
+@Composable
+fun CalendarScreenPreview() {
+    CircleTheme {
+        CalendarScreen()
+    }
+}
