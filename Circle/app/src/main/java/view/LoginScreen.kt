@@ -259,7 +259,7 @@ fun LoginScreen(
 
 /** A label above the field (like the prototype), an icon, and an inline error message. */
 @Composable
-private fun FormField(
+fun FormField(
     label: String,
     placeholder: String,
     value: String,
@@ -318,7 +318,7 @@ private fun FormField(
 
 /** Purple-to-blue gradient button with a press animation and a loading spinner. */
 @Composable
-private fun GradientButton(
+fun GradientButton(
     text: String,
     isLoading: Boolean,
     onClick: () -> Unit,
