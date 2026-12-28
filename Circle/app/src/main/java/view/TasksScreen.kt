@@ -113,3 +113,377 @@ fun TasksScreen(
             )
         )
     }
+
+
+    val filteredTasks = tasks.filter {
+        when (selectedFilter) {
+            "Pending" -> !it.completed
+            "Completed" -> it.completed
+            else -> true
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+
+            Text(
+                text = "My Tasks",
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold,
+                color = Ink
+            )
+
+            Text(
+                text = "Keep track of your study goals and deadlines.",
+                fontSize = 13.sp,
+                color = Slate500
+            )
+
+            // Task summary
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+
+                TaskSummaryCard(
+                    title = "Total tasks",
+                    count = tasks.size.toString(),
+                    color = TaskBlue,
+                    modifier = Modifier.weight(1f)
+                )
+
+                TaskSummaryCard(
+                    title = "Completed",
+                    count = tasks.count { it.completed }.toString(),
+                    color = TaskGreen,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Add task button
+
+            Button(
+                onClick = {
+                    showAddDialog = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = TaskBlue
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = null
+                )
+
+                Spacer(Modifier.width(8.dp))
+
+                Text("Add a task")
+            }
+
+            // Filter buttons
+
+            Text(
+                text = "Your tasks",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Ink
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+
+                listOf("All", "Pending", "Completed").forEach { filter ->
+
+                    val isSelected = selectedFilter == filter
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (isSelected) TaskBlue else TaskBlueLight
+                            )
+                            .clickable {
+                                selectedFilter = filter
+                            }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+
+                        Text(
+                            text = filter,
+                            color = if (isSelected) {
+                                Color.White
+                            } else {
+                                TaskBlue
+                            },
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+
+            // Task list
+
+            if (filteredTasks.isEmpty()) {
+
+                Text(
+                    text = "No tasks found.",
+                    color = Slate500,
+                    modifier = Modifier.padding(20.dp)
+                )
+
+            } else {
+
+                filteredTasks.forEach { task ->
+
+                    TaskCard(
+                        task = task,
+                        onToggle = {
+
+                            val index = tasks.indexOf(task)
+
+                            if (index >= 0) {
+                                tasks[index] = task.copy(
+                                    completed = !task.completed
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+        }
+
+        AppBottomBar(selected = "Tasks")
+    }
+
+    // Add task dialog
+
+    if (showAddDialog) {
+
+        AlertDialog(
+            onDismissRequest = {
+                showAddDialog = false
+            },
+
+            title = {
+                Text("Create a new task")
+            },
+
+            text = {
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+
+                    OutlinedTextField(
+                        value = taskTitle,
+                        onValueChange = {
+                            taskTitle = it
+                        },
+                        label = {
+                            Text("Task title")
+                        },
+                        singleLine = true
+                    )
+
+                    OutlinedTextField(
+                        value = taskDueDate,
+                        onValueChange = {
+                            taskDueDate = it
+                        },
+                        label = {
+                            Text("Due date")
+                        },
+                        singleLine = true
+                    )
+
+                    Text(
+                        text = "Priority",
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+
+                        listOf("Low", "Medium", "High").forEach { priority ->
+
+                            val selected = taskPriority == priority
+
+                            TextButton(
+                                onClick = {
+                                    taskPriority = priority
+                                }
+                            ) {
+                                Text(
+                                    text = priority,
+                                    color = if (selected) {
+                                        TaskBlue
+                                    } else {
+                                        Slate500
+                                    },
+                                    fontWeight = if (selected) {
+                                        FontWeight.Bold
+                                    } else {
+                                        FontWeight.Normal
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+
+            confirmButton = {
+
+                TextButton(
+                    enabled = taskTitle.isNotBlank(),
+
+                    onClick = {
+
+                        tasks.add(
+                            StudyTask(
+                                title = taskTitle,
+                                dueDate = taskDueDate.ifBlank { "No due date" },
+                                priority = taskPriority,
+                                completed = false
+                            )
+                        )
+
+                        taskTitle = ""
+                        taskDueDate = ""
+                        taskPriority = "Medium"
+                        showAddDialog = false
+                    }
+                ) {
+                    Text("Add task")
+                }
+            },
+
+            dismissButton = {
+
+                TextButton(
+                    onClick = {
+                        showAddDialog = false
+                    }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun TaskSummaryCard(
+    title: String,
+    count: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(TaskBlueLight)
+            .padding(16.dp)
+    ) {
+
+        Text(
+            text = title,
+            fontSize = 12.sp,
+            color = Slate500
+        )
+
+        Text(
+            text = count,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = color
+        )
+    }
+}
+
+@Composable
+private fun TaskCard(
+    task: StudyTask,
+    onToggle: () -> Unit
+) {
+
+    val shape = RoundedCornerShape(14.dp)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, Slate200, shape)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Icon(
+                imageVector = if (task.completed) {
+                    Icons.Default.CheckCircle
+                } else {
+                    Icons.Default.RadioButtonUnchecked
+                },
+                contentDescription = "Toggle task completion",
+                tint = if (task.completed) {
+                    TaskGreen
+                } else {
+                    Slate500
+                },
+                modifier = Modifier
+                    .size(24.dp)
+                    .clickable {
+                        onToggle()
+                    }
+            )
+
+            Spacer(Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+
+                Text(
+                    text = task.title,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (task.completed) {
+                        Slate500
+                    } else {
+                        Ink
+                    }
+                )
+
+                Text(
+                    text = task.dueDate,
+                    fontSize = 12.sp,
+                    color = Slate500
+                )
+            }
