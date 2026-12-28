@@ -288,3 +288,30 @@ private fun GroupCard(
                 )
             }
         }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "${group.members} members",
+                fontSize = 13.sp,
+                color = Slate700
+            )
+
+            Text(
+                text = "${group.upcomingSessions} upcoming sessions",
+                fontSize = 13.sp,
+                color = GroupsBlue
+            )
+        }
+    }
+}
+
+@Preview(name = "Groups Screen", showSystemUi = true)
+@Composable
+fun GroupsScreenPreview() {
+    CircleTheme {
+        GroupsScreen()
+    }
+}
