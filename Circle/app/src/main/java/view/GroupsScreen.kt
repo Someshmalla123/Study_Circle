@@ -237,3 +237,54 @@ fun GroupsScreen(
     }
 }
 
+@Composable
+private fun GroupCard(
+    group: StudyGroup,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(16.dp)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, Slate200, shape)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(GroupsBlueLight),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.Groups,
+                    contentDescription = null,
+                    tint = GroupsBlue
+                )
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = group.name,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Ink
+                )
+
+                Text(
+                    text = group.subject,
+                    fontSize = 12.sp,
+                    color = Slate500
+                )
+            }
+        }
