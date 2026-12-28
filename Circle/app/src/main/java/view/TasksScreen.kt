@@ -61,3 +61,55 @@ private data class StudyTask(
 )
 
 }
+@Composable
+fun TasksScreen(
+    modifier: Modifier = Modifier
+) {
+    var showAddDialog by remember {
+        mutableStateOf(false)
+    }
+
+    var taskTitle by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var taskDueDate by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var taskPriority by rememberSaveable {
+        mutableStateOf("Medium")
+    }
+
+    var selectedFilter by rememberSaveable {
+        mutableStateOf("All")
+    }
+
+    val tasks = remember {
+        mutableStateListOf(
+            StudyTask(
+                "Read Chapter 3 notes",
+                "Due today",
+                "High",
+                false
+            ),
+            StudyTask(
+                "Prepare SQL examples",
+                "Due tomorrow",
+                "Medium",
+                false
+            ),
+            StudyTask(
+                "Review ER diagram",
+                "Completed",
+                "Low",
+                true
+            ),
+            StudyTask(
+                "Share practice questions",
+                "Due Friday",
+                "Medium",
+                false
+            )
+        )
+    }
