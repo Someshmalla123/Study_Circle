@@ -487,3 +487,28 @@ private fun TaskCard(
                     color = Slate500
                 )
             }
+
+            Text(
+                text = if (task.completed) "Done" else task.priority,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (task.completed) {
+                    TaskGreen
+                } else {
+                    when (task.priority) {
+                        "High" -> TaskRed
+                        "Medium" -> TaskOrange
+                        else -> TaskGreen
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Preview(name = "Tasks Screen", showSystemUi = true)
+@Composable
+fun TasksScreenPreview() {
+    CircleTheme {
+        TasksScreen()
+    }
