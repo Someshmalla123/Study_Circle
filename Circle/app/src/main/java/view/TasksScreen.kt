@@ -60,7 +60,6 @@ private data class StudyTask(
     val completed: Boolean
 )
 
-}
 @Composable
 fun TasksScreen(
     modifier: Modifier = Modifier
@@ -512,3 +511,4 @@ fun TasksScreenPreview() {
     CircleTheme {
         TasksScreen()
     }
+}
