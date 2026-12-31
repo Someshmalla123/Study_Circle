@@ -414,3 +414,55 @@ private fun LoginButton(
         }
     }
 }
+@Composable
+private fun AuthStaggeredItem(
+    index: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay((index * 70).milliseconds) // change 70 to make the entrance faster or slower
+        progress.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
+    }
+    Box(
+        modifier = modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = (1f - progress.value) * 40.dp.toPx()
+        }
+    ) { content() }
+}
+
+@Composable
+private fun ForgotPasswordLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End
+    ) {
+        Text(
+            text = "Forgot password?",
+            modifier = Modifier.authBounceClick(pressedScale = 0.92f, onClick = onClick),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Indigo600
+        )
+    }
+}
+
+@Composable
+private fun SignUpRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("New to Study Circle? ", fontSize = 14.sp, color = Slate500)
+        Text(
+            text = "Create account",
+            modifier = Modifier.authBounceClick(pressedScale = 0.92f, onClick = onClick),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = Indigo600
+        )
+    }
+}
