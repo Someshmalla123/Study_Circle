@@ -18,12 +18,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import view.LoginScreen
+//import com.example.circle.view.LoginScreen
 import com.example.circle.ui.theme.CircleTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import view.ProfileScreen
-import view.ProgressScreen
+import com.example.circle.view.ProfileScreen
+import com.example.circle.view.ProgressScreen
 
 
 // Replace your whole MainActivity.kt with this (keep YOUR package line if it differs).

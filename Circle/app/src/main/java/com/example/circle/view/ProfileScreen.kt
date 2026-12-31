@@ -1,4 +1,4 @@
-package view
+package com.example.circle.view
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
