@@ -39,7 +39,17 @@ import com.example.circle.ui.theme.Slate50
 import com.example.circle.ui.theme.Slate500
 import com.example.circle.ui.theme.Slate700
 
+private val ProgressPurple = Color(0xFF8B5CF6)
+private val ProgressPurpleDark = Color(0xFF7C3AED)
+private val ProgressPurpleSoft = Color(0xFFF5F0FF)
+private val ProgressPurpleBorder = Color(0xFFE9DDFD)
+private val ProgressGreenSoft = Color(0xFFE8F8F3)
 
+private data class MemberProgress(
+    val name: String,
+    val completed: Int,
+    val total: Int
+)
 
 @Composable
 fun ProgressScreen(
