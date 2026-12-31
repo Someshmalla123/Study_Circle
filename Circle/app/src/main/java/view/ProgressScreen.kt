@@ -284,6 +284,7 @@ private fun encouragement(progress: Float): String = when {
 @Composable
 private fun EncouragementBanner(message: String, modifier: Modifier = Modifier) {
     // Waits for the bars to fill, then pops in with a little bounce
+
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(1000.milliseconds)
