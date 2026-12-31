@@ -466,3 +466,203 @@ private fun SignUpRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
         )
     }
 }
+
+@Composable
+fun LoginScreen(
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
+    onLoginClick: (String, String) -> Unit = { _, _ -> },
+    onForgotPasswordClick: () -> Unit = {},
+    onSignUpClick: () -> Unit = {}
+) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") } // not saved on purpose
+    var emailError by remember { mutableStateOf<String?>(null) }
+    var passwordError by remember { mutableStateOf<String?>(null) }
+    var shakeTrigger by remember { mutableIntStateOf(0) }
+    val focusManager = LocalFocusManager.current
+
+    fun submit() {
+        emailError = validateEmail(email)
+        passwordError = validatePassword(password)
+        if (emailError == null && passwordError == null) {
+            focusManager.clearFocus()
+            onLoginClick(email.trim(), password)
+        } else {
+            shakeTrigger++
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        AuthBackdrop()
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            AuthStaggeredItem(0) { LoginHeader() }
+
+            AuthStaggeredItem(1) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .authShake(shakeTrigger),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    AuthTextField(
+                        value = email,
+                        onValueChange = { email = it; emailError = null },
+                        label = "Email",
+                        icon = Icons.Default.Email,
+                        error = emailError,
+                        keyboardType = KeyboardType.Email,
+                        enabled = !isLoading
+                    )
+                    AuthTextField(
+                        value = password,
+                        onValueChange = { password = it; passwordError = null },
+                        label = "Password",
+                        icon = Icons.Default.Lock,
+                        error = passwordError,
+                        isPassword = true,
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                        keyboardActions = KeyboardActions(onDone = { submit() }),
+                        enabled = !isLoading
+                    )
+                }
+            }
+
+            AuthStaggeredItem(2) { ForgotPasswordLink(onClick = onForgotPasswordClick) }
+
+            AuthStaggeredItem(3) {
+                LoginButton(text = "Log in", isLoading = isLoading, onClick = { submit() })
+            }
+
+            AuthStaggeredItem(4) { SignUpRow(onClick = onSignUpClick) }
+        }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 800)
+@Composable
+private fun LoginScreenPreview() {
+    LoginScreen()
+}
+
+@Composable
+private fun PulsingCheck(modifier: Modifier = Modifier) {
+    val popIn = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        popIn.animateTo(
+            1f,
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+    }
+
+    // A soft ring that keeps expanding outward and fading
+    val infinite = rememberInfiniteTransition(label = "pulse")
+    val pulse by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing)),
+        label = "pulseProgress"
+    )
+
+    Box(
+        modifier = modifier
+            .size(120.dp)
+            .graphicsLayer { scaleX = popIn.value; scaleY = popIn.value },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val inner = 36.dp.toPx()
+            val outer = size.minDimension / 2
+            drawCircle(
+                color = Violet400.copy(alpha = 0.4f * (1f - pulse)),
+                radius = inner + (outer - inner) * pulse
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(Indigo600, Navy900))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Default.Check,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(36.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun LoggedOutScreen(
+    modifier: Modifier = Modifier,
+    onLoginAgain: () -> Unit = {}
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        AuthBackdrop()
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            AuthStaggeredItem(0) { PulsingCheck() }
+            Spacer(Modifier.height(28.dp))
+            AuthStaggeredItem(1) {
+                Text(
+                    text = "You've been logged out",
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Ink,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            AuthStaggeredItem(2) {
+                Text(
+                    text = "See you soon! Your study groups will be here when you're back.",
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = 15.sp,
+                    color = Slate500,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Spacer(Modifier.height(32.dp))
+            AuthStaggeredItem(3) {
+                LoginButton(text = "Log in again", isLoading = false, onClick = onLoginAgain)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 800)
+@Composable
+private fun LoggedOutScreenPreview() {
+    LoggedOutScreen()
+}

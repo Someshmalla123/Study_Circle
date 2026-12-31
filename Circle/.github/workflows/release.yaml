@@ -2,19 +2,19 @@ name: Build Unsigned APK & Release
 
 on:
   push:
-    tags:
-      - 'v*' # Triggers whenever you push a tag starting with 'v' (e.g., v1.0.0)
-  workflow_dispatch: # Allows manual triggering from the GitHub Actions tab
+    branches:
+      - 'v*' # Triggers whenever you push to main branch
+
 
 permissions:
   contents: write # Required to create releases and upload assets
 
 jobs:
   build-and-release:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
