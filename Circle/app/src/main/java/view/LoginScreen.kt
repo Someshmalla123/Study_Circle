@@ -82,7 +82,7 @@ import com.example.circle.ui.theme.Violet600
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    isLoading: Boolean = false,                      // the caller says when a login is in progress
+    isLoading: Boolean = false,
     onLoginClick: (email: String, password: String) -> Unit = { _, _ -> },
     onForgotPasswordClick: () -> Unit = {},
     onSignUpClick: () -> Unit = {}
