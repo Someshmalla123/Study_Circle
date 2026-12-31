@@ -320,3 +320,97 @@ private fun AuthTextField(
         }
     }
 }
+
+private fun validateEmail(email: String): String? = when {
+    email.isBlank() -> "Enter your email"
+    !android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() ->
+        "Enter a valid email address"
+    else -> null
+}
+
+private fun validatePassword(password: String): String? = when {
+    password.isEmpty() -> "Enter your password"
+    password.length < 6 -> "Password must be at least 6 characters"
+    else -> null
+}
+
+// Shakes left and right every time `trigger` goes up by 1
+private fun Modifier.authShake(trigger: Int): Modifier = composed {
+    val offsetX = remember { Animatable(0f) }
+    LaunchedEffect(trigger) {
+        if (trigger > 0) {
+            for (target in listOf(-14f, 14f, -10f, 10f, -5f, 5f, 0f)) {
+                offsetX.animateTo(target, tween(50))
+            }
+        }
+    }
+    this.graphicsLayer { translationX = offsetX.value.dp.toPx() }
+}
+
+private fun Modifier.authBounceClick(
+    pressedScale: Float = 0.96f,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) pressedScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "authBounceScale"
+    )
+    this
+        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = enabled,
+            onClick = onClick
+        )
+}
+
+@Composable
+private fun LoginButton(
+    text: String,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(16.dp)
+    val buttonAlpha by animateFloatAsState(
+        targetValue = if (isLoading) 0.85f else 1f,
+        label = "buttonAlpha"
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(54.dp)
+            .authBounceClick(pressedScale = 0.96f, enabled = !isLoading, onClick = onClick)
+            .graphicsLayer { alpha = buttonAlpha }
+            .shadow(
+                elevation = 10.dp,
+                shape = shape,
+                ambientColor = Indigo600.copy(alpha = 0.3f),
+                spotColor = Indigo600.copy(alpha = 0.4f)
+            )
+            .background(Brush.horizontalGradient(listOf(Indigo600, Navy900)), shape),
+        contentAlignment = Alignment.Center
+    ) {
+        // Text fades into a spinner while loading
+        Crossfade(targetState = isLoading, label = "buttonContent") { loading ->
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = Color.White,
+                    strokeWidth = 2.5.dp
+                )
+            } else {
+                Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        }
+    }
+}
